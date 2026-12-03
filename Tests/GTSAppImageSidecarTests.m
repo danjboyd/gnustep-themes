@@ -4,6 +4,7 @@
 #import "GTSSHA256.h"
 #import "GTSThemeSettingsSchema.h"
 #import "GTSDefaultsDomainStore.h"
+#import "GTSSHA256+Testing.h"
 
 @interface GTSAppImageSidecarTests : XCTestCase
 {

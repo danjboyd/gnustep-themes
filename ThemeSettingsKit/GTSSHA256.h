@@ -9,5 +9,3 @@ BOOL GTSSHA256IsAvailable(void);
 /* Lowercase hex digest, or nil (unavailable backend / unreadable file). */
 NSString *GTSSHA256HexOfData(NSData *data);
 NSString *GTSSHA256HexOfFile(NSString *path);
-/* TESTING ONLY: behave as if no backend were built in. */
-void GTSSHA256SetDisabledForTesting(BOOL disabled);

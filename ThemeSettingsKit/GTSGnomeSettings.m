@@ -1,5 +1,6 @@
 /* GTSGnomeSettings.m */
 #import "GTSGnomeSettings.h"
+#import "GTSGnomeSettings+Testing.h"
 
 static NSString *
 findTool(NSString *name)

@@ -5,6 +5,8 @@
 #import "GTSThemeCatalog.h"
 #import "GTSDefaultsDomainStore.h"
 #import "GTSGnomeSettings.h"
+#import "GTSEditorModel+Testing.h"
+#import "GTSGnomeSettings+Testing.h"
 
 @interface GTSFollowGnomeTests : XCTestCase
 {

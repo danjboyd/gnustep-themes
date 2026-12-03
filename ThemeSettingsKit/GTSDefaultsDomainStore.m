@@ -1,6 +1,7 @@
 /* GTSDefaultsDomainStore.m */
 #import "GTSDefaultsDomainStore.h"
 #import "GTSThemeSettingsSchema.h"
+#import "GTSDefaultsDomainStore+Testing.h"
 #include <errno.h>
 #include <string.h>
 #if !defined(_WIN32)

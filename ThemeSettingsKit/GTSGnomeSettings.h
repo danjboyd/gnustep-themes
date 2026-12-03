@@ -12,10 +12,3 @@
 - (NSString*) interfaceStringForKey: (NSString*)key;
 @end
 
-/* Fixed values, for tests. */
-@interface GTSFixedGnomeSettings : GTSGnomeSettings
-{
-  NSDictionary *_values;
-}
-- (id) initWithValues: (NSDictionary*)values;
-@end

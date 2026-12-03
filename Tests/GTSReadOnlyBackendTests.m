@@ -6,6 +6,7 @@
 #import "GTSDefaultsDomainStore.h"
 #import "GTSThemeCatalog.h"
 #import "GTSThemeSettingsSchema.h"
+#import "GTSDefaultsDomainStore+Testing.h"
 
 @interface GTSReadOnlyBackendTests : XCTestCase
 {

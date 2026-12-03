@@ -6,6 +6,7 @@
 #import "GTSSettingsResolver.h"
 #import "GTSEditSession.h"
 #import "GTSAppImageSidecar.h"
+#import "GTSEditorModel+Testing.h"
 
 @interface GTSEditorModel (Private)
 - (NSString*) titleForValue: (id)value setting: (GTSSettingDescriptor*)s;

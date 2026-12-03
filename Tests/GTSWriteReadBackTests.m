@@ -5,6 +5,7 @@
 #import "GTSTestSupport.h"
 #import "GTSDefaultsDomainStore.h"
 #import "GTSThemeSettingsSchema.h"
+#import "GTSDefaultsDomainStore+Testing.h"
 
 /* NSUserDefaults that silently drops -setPersistentDomain:forName: but
    still reports success from -synchronize (a silent no-op write). */

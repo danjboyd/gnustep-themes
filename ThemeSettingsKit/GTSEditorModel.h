@@ -176,5 +176,4 @@ typedef enum {
 - (BOOL) followsSystem;
 - (NSString*) followSystemNote;
 - (BOOL) setFollowsSystem: (BOOL)follow;   /* NO: see -message */
-- (void) setGnomeSettings: (GTSGnomeSettings*)gnome;   /* tests */
 @end

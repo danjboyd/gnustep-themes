@@ -385,6 +385,11 @@ if [ "${GTS_SHOTS_ONLY:-}" = I ]; then
   echo "screenshots: staged files (sha256, relative to $stage):"
   (cd "$stage" && find . -type f | sort | xargs sha256sum | sed 's/^\(.\{16\}\)[0-9a-f]*/\1/')
   (cd "$stage" && find . -type l | sort | while read -r l; do echo "  link $l -> $(readlink "$l")"; done)
+  # Test hooks are not interface: none may be installed (api-stability.md 3.3).
+  hooks=$(cd "$inc" && { ls ThemeSettingsKit/*+Testing.h ThemeSettingsUI/*+Testing.h 2>/dev/null; grep -l "ForTesting\|GTSFixedGnomeSettings\|setGnomeSettings\|setPreWriteHookTarget\|newDefaultsInstance" ThemeSettingsKit/*.h ThemeSettingsUI/*.h 2>/dev/null; } | tr '\n' ' ')
+  [ -f "$inc/ThemeSettingsKit/GTSEditorModel.h" ] || { echo "CHECK FAILED: I installed headers not found under $inc"; checkfail=1; }
+  [ -z "$hooks" ] && echo "CHECK ok: I no test hooks in the installed headers" \
+    || { echo "CHECK FAILED: I test hooks installed: $hooks"; checkfail=1; }
   # Nothing may land in the real install locations.
   leaked=$(ls -d "$(gnustep-config --variable=GNUSTEP_LOCAL_LIBRARIES)"/libThemeSettings* \
     "$(gnustep-config --variable=GNUSTEP_LOCAL_HEADERS)"/ThemeSettings* \

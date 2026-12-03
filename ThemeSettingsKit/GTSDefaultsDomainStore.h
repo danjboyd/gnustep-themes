@@ -112,8 +112,6 @@ typedef enum {
 + (BOOL) isBackendSupported;
 /* One line for diagnostics: the root, how it was found, read/write state. */
 + (NSString*) defaultsRootDescription;
-/* Tests only: -1 restores the platform answer; 0 or 1 forces writability. */
-+ (void) setBackendWritableOverrideForTesting: (int)value;
 
 /* Valid domain name: non-empty string, no '/', not starting with '.'. */
 + (BOOL) isValidDomainName: (id)name;
@@ -157,11 +155,4 @@ typedef enum {
 + (GTSApplicationIdentity*) applicationIdentityForBundleAtPath: (NSString*)appPath;
 /* The app's Info dictionary (Info-gnustep.plist / Info.plist), or nil. */
 + (NSDictionary*) infoDictionaryForBundleAtPath: (NSString*)appPath;
-
-/* Override point (tests): returns a new, retained NSUserDefaults. */
-- (NSUserDefaults*) newDefaultsInstance;
-
-/* TESTING ONLY: called with the domain name after the conflict check passed
-   and before the write, to reproduce interleaving writers. */
-- (void) setPreWriteHookTarget: (id)target selector: (SEL)selector;
 @end

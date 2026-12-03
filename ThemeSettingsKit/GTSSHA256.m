@@ -1,5 +1,6 @@
 /* GTSSHA256.m - thin wrapper over a maintained SHA-256 (GnuTLS). */
 #import "GTSSHA256.h"
+#import "GTSSHA256+Testing.h"
 #include <stdio.h>
 #if defined(_WIN32)
 #include <wchar.h>

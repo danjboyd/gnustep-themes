@@ -5,6 +5,7 @@
 #import "GTSDefaultsDomainStore.h"
 #import "GTSEditSession.h"
 #import "GTSThemeSettingsSchema.h"
+#import "GTSDefaultsDomainStore+Testing.h"
 #include <sys/stat.h>
 #include <unistd.h>
 

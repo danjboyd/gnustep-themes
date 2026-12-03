@@ -84,7 +84,7 @@ functions.
   it working, but say it may change.
 - `-[GTSEditorModel setGnomeSettings:]`, `GTSFixedGnomeSettings`,
   `+[GTSDefaultsDomainStore setBackendWritableOverrideForTesting:]`, the
-  store's `NSUserDefaults` override point and `_hookTarget`,
+  store's `NSUserDefaults` override point and pre-write hook (now in `+Testing.h` headers; the `_hookTarget` ivar goes with step 1),
   `GTSSHA256SetDisabledForTesting()`.
 - `GTSScreenshot` and `GTSScriptRunner`, which are already left out of the
   installed headers.
@@ -106,9 +106,13 @@ reads its `@public` ivars.
    subclassing.** Done (2026-12-03): the editor, store, catalog, search
    root, model, outcome and receipt headers say so, and that their ivars
    will become private.
-3. **Move the test hooks out of the installed headers** into
-   `…+Testing.h` headers that aren't installed. The tests already compile
-   the sources, so they don't need the installed headers.
+3. **Move the test hooks out of the installed headers.** Done
+   (2026-12-03): `GTSDefaultsDomainStore+Testing.h`,
+   `GTSEditorModel+Testing.h`, `GTSGnomeSettings+Testing.h` (with
+   `GTSFixedGnomeSettings`) and `GTSSHA256+Testing.h`, which the Kit
+   GNUmakefile doesn't install. Scenario I checks that no hook reaches the
+   installed headers. `-performScriptedAction:` stays in the editor's
+   header, because Adwaita's ThemeDemo calls it.
 4. **Mark the provisional headers**, or stop installing them. Either is
    fine; marking keeps the validator and resolver usable from outside.
 5. **Export only what's public.** Nothing sets symbol visibility today,
