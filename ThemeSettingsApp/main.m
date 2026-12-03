@@ -6,6 +6,7 @@
 #import "GTSDefaultsDomainStore.h"
 #import "GTSThemeCatalog.h"
 #import "GTSScreenshot.h"
+#import "GTSLocalization.h"
 #import "GTSScriptRunner.h"
 #import "GTSAppImageSidecar.h"
 
@@ -80,16 +81,16 @@
   _window = [[NSWindow alloc] initWithContentRect: frame
     styleMask: NSTitledWindowMask | NSClosableWindowMask | NSResizableWindowMask
     backing: NSBackingStoreBuffered defer: NO];
-  [_window setTitle: @"Theme Settings"];
+  [_window setTitle: GTSLocalized(@"Theme Settings")];
   content = [_window contentView];
 
   l = [[[NSTextField alloc] initWithFrame: NSMakeRect(16, frame.size.height - 38, 60, 20)] autorelease];
-  [l setStringValue: @"Target:"]; [l setEditable: NO]; [l setSelectable: NO]; [l setBezeled: NO]; [l setDrawsBackground: NO];
+  [l setStringValue: GTSLocalized(@"Target:")]; [l setEditable: NO]; [l setSelectable: NO]; [l setBezeled: NO]; [l setDrawsBackground: NO];
   [l setAutoresizingMask: NSViewMinYMargin];
   [content addSubview: l];
   _target = [[NSPopUpButton alloc] initWithFrame: NSMakeRect(80, frame.size.height - 42, 380, 26) pullsDown: NO];
   [_target setAutoresizingMask: NSViewMinYMargin];
-  [_target addItemWithTitle: @"All applications"];
+  [_target addItemWithTitle: GTSLocalized(@"All applications")];
   _appPaths = [[NSMutableArray alloc] init];
   e = [[self installedApplications] objectEnumerator];
   while ((path = [e nextObject]) != nil)
@@ -97,8 +98,8 @@
       [_target addItemWithTitle: [[path lastPathComponent] stringByDeletingPathExtension]];
       [_appPaths addObject: path];
     }
-  [_target addItemWithTitle: @"Other application…"];
-  [_target addItemWithTitle: @"AppImage theme information…"];
+  [_target addItemWithTitle: GTSLocalized(@"Other application…")];
+  [_target addItemWithTitle: GTSLocalized(@"AppImage theme information…")];
   [_target setTarget: self];
   [_target setAction: @selector(targetChanged:)];
   [content addSubview: _target];
@@ -144,9 +145,9 @@
   GTSApplicationIdentity *ident = [GTSDefaultsDomainStore applicationIdentityForBundleAtPath: path];
   NSString *name = [[path lastPathComponent] stringByDeletingPathExtension];
   if (![ident isEstablished]
-    && NSRunAlertPanel(@"Confirm settings domain",
-      @"%@ does not say which settings domain it uses (%@). Edit settings stored under \"%@\"?",
-      @"Edit", @"Cancel", nil, name, [[ident problems] componentsJoinedByString: @"; "],
+    && NSRunAlertPanel(GTSLocalized(@"Confirm settings domain"),
+      GTSLocalized(@"%@ does not say which settings domain it uses (%@). Edit settings stored under \"%@\"?"),
+      GTSLocalized(@"Edit"), GTSLocalized(@"Cancel"), nil, name, [[ident problems] componentsJoinedByString: @"; "],
       [ident domain]) != NSAlertDefaultReturn)
     return NO;
   [_model setTargetApplicationDomain: [ident domain] displayName: name info: [ident infoDictionary]];
@@ -159,7 +160,7 @@
   GTSAppImageSidecar *s = [GTSAppImageSidecar sidecarWithContentsOfFile: path error: &err];
   if (s == nil)
     {
-      NSRunAlertPanel(@"Can't use this file", @"%@", @"OK", nil, nil, [err localizedDescription]);
+      NSRunAlertPanel(GTSLocalized(@"Can't use this file"), @"%@", GTSLocalized(@"OK"), nil, nil, [err localizedDescription]);
       return NO;
     }
   /* Shown even when not bound: the editor then says why nothing is current. */
@@ -172,8 +173,8 @@
   NSInteger i = [sender indexOfSelectedItem];
   BOOL ok = YES;
   if ([_model hasChanges]
-    && NSRunAlertPanel(@"Unsaved changes", @"Discard the changes you have not applied?",
-                       @"Discard", @"Keep editing", nil) != NSAlertDefaultReturn)
+    && NSRunAlertPanel(GTSLocalized(@"Unsaved changes"), GTSLocalized(@"Discard the changes you have not applied?"),
+                       GTSLocalized(@"Discard"), GTSLocalized(@"Keep editing"), nil) != NSAlertDefaultReturn)
     {
       [sender selectItemAtIndex: _lastTarget];
       return;
@@ -249,7 +250,7 @@ main(int argc, const char **argv)
   app = [NSApplication sharedApplication];
   c = [GTSConfigurator new];
   menu = [[NSMenu new] autorelease];
-  [menu addItemWithTitle: @"Quit" action: @selector(terminate:) keyEquivalent: @"q"];
+  [menu addItemWithTitle: GTSLocalized(@"Quit") action: @selector(terminate:) keyEquivalent: @"q"];
   [app setMainMenu: menu];
   [app setDelegate: c];
   [app run];

@@ -3,6 +3,7 @@
 #import "GTSEditorModel.h"
 #import "GTSThemeCatalog.h"
 #import "GTSThemeSettingsSchema.h"
+#import "GTSLocalization.h"
 
 /* Plain flipped container so rows lay out top-down. */
 @interface GTSFlippedView : NSView
@@ -128,21 +129,21 @@ wrappedHeight(NSString *text, float width, float size)
   [_view addSubview: _message];
 
   _reload = [[NSButton alloc] initWithFrame: NSMakeRect(frame.size.width - 270, 12, 80, 26)];
-  [_reload setTitle: @"Reload"];
+  [_reload setTitle: GTSLocalized(@"Reload")];
   [_reload setTarget: self];
   [_reload setAction: @selector(reload:)];
   [_reload setAutoresizingMask: NSViewMinXMargin | NSViewMaxYMargin];
   [_view addSubview: _reload];
 
   _cancel = [[NSButton alloc] initWithFrame: NSMakeRect(frame.size.width - 182, 12, 80, 26)];
-  [_cancel setTitle: @"Cancel"];
+  [_cancel setTitle: GTSLocalized(@"Cancel")];
   [_cancel setTarget: self];
   [_cancel setAction: @selector(cancel:)];
   [_cancel setAutoresizingMask: NSViewMinXMargin | NSViewMaxYMargin];
   [_view addSubview: _cancel];
 
   _apply = [[NSButton alloc] initWithFrame: NSMakeRect(frame.size.width - 94, 12, 80, 26)];
-  [_apply setTitle: @"Apply"];
+  [_apply setTitle: GTSLocalized(@"Apply")];
   [_apply setTarget: self];
   [_apply setAction: @selector(apply:)];
   [_apply setKeyEquivalent: @"\r"];
@@ -324,13 +325,13 @@ static NSString *fittedTitle(NSString *title, NSFont *font, float room);
     [v removeFromSuperview];
 
   /* Target */
-  t = label([NSString stringWithFormat: @"Settings for: %@", [_model targetTitle]], headingSize(), YES, nil);
+  t = label([NSString stringWithFormat: GTSLocalized(@"Settings for: %@"), [_model targetTitle]], headingSize(), YES, nil);
   [t setFrame: NSMakeRect(kMargin, y, width - 2 * kMargin, lineHeight(headingSize(), 20))];
   [_content addSubview: t];
   y += lineHeight(headingSize(), 20) + 10;
 
   /* Theme selection (independent of every setting) */
-  t = label(@"Theme", textSize(), YES, nil);
+  t = label(GTSLocalized(@"Theme"), textSize(), YES, nil);
   [t setFrame: NSMakeRect(kMargin, y + 3, kLabelW, lineHeight(textSize(), 20))];
   [_content addSubview: t];
   p = [self popupWithChoices: [_model themeChoices] selected: [_model selectedThemeIndex]
@@ -425,7 +426,7 @@ static NSString *fittedTitle(NSString *title, NSFont *font, float room);
         }
 
       reset = [[[NSButton alloc] initWithFrame: NSMakeRect(x3, y, kResetW, 26)] autorelease];
-      [reset setTitle: @"Reset"];
+      [reset setTitle: GTSLocalized(@"Reset")];
       [reset setTag: kRowTagBase + i];
       [reset setTarget: self];
       [reset setAction: @selector(resetRow:)];
@@ -655,7 +656,7 @@ fieldText(NSTextField *f)
       if (r < 0) return NO;
       row = [_rows objectAtIndex: r];
       if ([verb isEqual: @"reset"])
-        c = [self controlOfClass: [NSButton class] tag: kRowTagBase + r title: @"Reset"];
+        c = [self controlOfClass: [NSButton class] tag: kRowTagBase + r title: GTSLocalized(@"Reset")];
       else
         {
           NSString *val = [[w subarrayWithRange: NSMakeRange(2, [w count] - 2)] componentsJoinedByString: @" "];

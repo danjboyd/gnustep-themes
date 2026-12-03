@@ -1,0 +1,5 @@
+/* ThemeSettings.strings - the editor's own text. The key is the English
+   text, so this English table can stay empty: a missing key shows the key.
+   A translation copies this file to <Language>.lproj and adds
+   "English text" = "Translated text"; lines. Theme-provided text (titles,
+   help) is translated in each theme's own ThemeSettings.strings instead. */

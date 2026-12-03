@@ -8,3 +8,4 @@ Tests/HostCheck/ThemeSettingsUI/
 Tools/ValidateSchema/ThemeSettingsKit/
 Tests/FreshRoot/ThemeSettingsKit/
 .ci/
+ThemeSettingsKit/ThemeSettingsKit/

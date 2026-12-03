@@ -385,6 +385,10 @@ if [ "${GTS_SHOTS_ONLY:-}" = I ]; then
   echo "screenshots: staged files (sha256, relative to $stage):"
   (cd "$stage" && find . -type f | sort | xargs sha256sum | sed 's/^\(.\{16\}\)[0-9a-f]*/\1/')
   (cd "$stage" && find . -type l | sort | while read -r l; do echo "  link $l -> $(readlink "$l")"; done)
+  # The editor's strings table, where +[NSBundle bundleForLibrary:version:] looks.
+  strs="$stage$(gnustep-config --variable=GNUSTEP_LOCAL_LIBRARY)/Libraries/ThemeSettingsKit/Versions/0/Resources/English.lproj/ThemeSettings.strings"
+  [ -f "$strs" ] && echo "CHECK ok: I strings table installed in the Kit resource bundle" \
+    || { echo "CHECK FAILED: I no strings table at $strs"; checkfail=1; }
   # Test hooks are not interface: none may be installed (api-stability.md 3.3).
   hooks=$(cd "$inc" && { ls ThemeSettingsKit/*+Testing.h ThemeSettingsUI/*+Testing.h 2>/dev/null; grep -l "ForTesting\|GTSFixedGnomeSettings\|setGnomeSettings\|setPreWriteHookTarget\|newDefaultsInstance" ThemeSettingsKit/*.h ThemeSettingsUI/*.h 2>/dev/null; } | tr '\n' ' ')
   [ -f "$inc/ThemeSettingsKit/GTSEditorModel.h" ] || { echo "CHECK FAILED: I installed headers not found under $inc"; checkfail=1; }
