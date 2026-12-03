@@ -409,7 +409,9 @@ if [ "${GTS_SHOTS_ONLY:-}" = I ]; then
   done
   echo "$deps" | grep -q "not found" && { echo "CHECK FAILED: I unresolved dependency"; checkfail=1; } \
     || echo "CHECK ok: I no unresolved dependencies"
-  [ "$(echo "$deps" | awk '/libgnustep-base/{print $3}')" = "$(ldd "$DEFAULTS" | awk '/libgnustep-base/{print $3}')" ] \
+  # Compare resolved files: with a merged /usr, ldd may name the same
+  # library as /lib/... for one binary and /usr/lib/... for the other.
+  [ "$(readlink -f "$(echo "$deps" | awk '/libgnustep-base/{print $3}')")" = "$(readlink -f "$(ldd "$DEFAULTS" | awk '/libgnustep-base/{print $3}')")" ] \
     && echo "CHECK ok: I same libgnustep-base as the defaults tool" || { echo "CHECK FAILED: I other libgnustep-base"; checkfail=1; }
   ldd "$hb" | grep -q "libThemeSettingsUI.so.0 => not found" \
     && echo "CHECK ok: I without the staged path the libraries are not found (no fallback copy)" \
