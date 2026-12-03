@@ -1,5 +1,6 @@
 /* GTSEditorModel.m */
 #import "GTSEditorModel.h"
+#import "GTSLocalization.h"
 #import "GTSDefaultsDomainStore.h"
 #import "GTSThemeCatalog.h"
 #import "GTSThemeSettingsSchema.h"
@@ -119,7 +120,7 @@
     /* Say why everything is greyed out, before anyone tries to change it:
        disabled controls never reach the model, so a refusal message would
        otherwise never appear (winuitheme #25867). */
-    [self setMessage: @"this defaults backend is not supported for editing yet"];
+    [self setMessage: GTSLocalized(@"this defaults backend is not supported for editing yet")];
   else
     [self setMessage: nil];
   return s != nil;
@@ -229,8 +230,8 @@
 - (NSString*) targetTitle
 {
   if (_sidecar != nil)
-    return [NSString stringWithFormat: @"%@ (AppImage, read-only)", [_sidecar appImageFileName]];
-  if ([self targetIsGlobal]) return @"All applications";
+    return [NSString stringWithFormat: GTSLocalized(@"%@ (AppImage, read-only)"), [_sidecar appImageFileName]];
+  if ([self targetIsGlobal]) return GTSLocalized(@"All applications");
   return [NSString stringWithFormat: @"%@ (%@)", _appName, _appDomain];
 }
 
@@ -256,11 +257,11 @@ stateText(GTSResolvedValue *v, BOOL global)
 {
   switch ([v state])
     {
-      case GTSValueExplicit: return global ? @"Set for all applications" : @"Set for this application";
-      case GTSValueInherited: return @"Inherited from all applications";
-      case GTSValueInfoPlist: return @"From the application's Info.plist";
-      case GTSValueDefault: return @"Theme default";
-      case GTSValueUnknown: return @"Automatic";
+      case GTSValueExplicit: return global ? GTSLocalized(@"Set for all applications") : GTSLocalized(@"Set for this application");
+      case GTSValueInherited: return GTSLocalized(@"Inherited from all applications");
+      case GTSValueInfoPlist: return GTSLocalized(@"From the application's Info.plist");
+      case GTSValueDefault: return GTSLocalized(@"Theme default");
+      case GTSValueUnknown: return GTSLocalized(@"Automatic");
     }
   return @"";
 }
@@ -271,7 +272,7 @@ stateText(GTSResolvedValue *v, BOOL global)
 {
   GTSThemeRecord *r = [_catalog recordForSelection: value];
   if (![r isAvailable])
-    return [NSString stringWithFormat: @"%@ (not installed)", [r name]];
+    return [NSString stringWithFormat: GTSLocalized(@"%@ (not installed)"), [r name]];
   if ([r isBuiltIn])
     return @"GNUstep";
   return [r name];
@@ -286,10 +287,10 @@ stateText(GTSResolvedValue *v, BOOL global)
          applications" choice: for a seeded theme removal is not lasting. */
       /* Whether the AppImage reads this editor's settings store is unknown,
          so its current theme is never presented as known. */
-      return [NSArray arrayWithObject: [GTSChoice choiceWithTitle: @"Not known for the running AppImage" value: nil]];
+      return [NSArray arrayWithObject: [GTSChoice choiceWithTitle: GTSLocalized(@"Not known for the running AppImage") value: nil]];
     }
   if (_session == nil)   /* nothing known: never present a guess as current */
-    return [NSArray arrayWithObject: [GTSChoice choiceWithTitle: @"Unknown (settings could not be read)" value: nil]];
+    return [NSArray arrayWithObject: [GTSChoice choiceWithTitle: GTSLocalized(@"Unknown (settings could not be read)") value: nil]];
   GTSResolvedValue *v = [[self resolver] resolveThemeSelection];
   NSEnumerator *e = [[_catalog themes] objectEnumerator];
   GTSThemeRecord *r;
@@ -297,10 +298,10 @@ stateText(GTSResolvedValue *v, BOOL global)
   BOOL listed = NO;
 
   if ([self targetIsGlobal])
-    [a addObject: [GTSChoice choiceWithTitle: @"GNUstep (default)" value: nil]];
+    [a addObject: [GTSChoice choiceWithTitle: GTSLocalized(@"GNUstep (default)") value: nil]];
   else
     [a addObject: [GTSChoice choiceWithTitle: [NSString stringWithFormat:
-      @"Same as all applications (%@)", [self titleForThemeValue: [v globalValue]]] value: nil]];
+      GTSLocalized(@"Same as all applications (%@)"), [self titleForThemeValue: [v globalValue]]] value: nil]];
   while ((r = [e nextObject]) != nil)
     {
       [a addObject: [GTSChoice choiceWithTitle: [r name] value: [r name]]];
@@ -334,26 +335,26 @@ stateText(GTSResolvedValue *v, BOOL global)
       NSString *seed = [_sidecar seededTheme];
       id local = [_roApp objectForKey: @"GSTheme"];
       if (_binding != GTSSidecarBound)   /* metadata not tied to this AppImage: no predictions */
-        return @"Not available. This view cannot change settings.";
+        return GTSLocalized(@"Not available. This view cannot change settings.");
       /* 1. What the package says (prediction, independent of any store). */
       if (seed == nil)
-        [lines addObject: @"Package: sets no default theme."];
+        [lines addObject: GTSLocalized(@"Package: sets no default theme.")];
       else if ([_sidecar runtimeDomainHint] != nil && ![[_sidecar seedDomain] isEqual: [_sidecar runtimeDomainHint]])
-        [lines addObject: [NSString stringWithFormat: @"Package default %@ is written to %@, not the domain "
-          @"the app reads; it may not apply.", seed, [_sidecar seedDomain]]];
+        [lines addObject: [NSString stringWithFormat: GTSLocalized(@"Package default %@ is written to %@, not the domain "
+          @"the app reads; it may not apply."), seed, [_sidecar seedDomain]]];
       else if ([[_sidecar seedPolicy] isEqual: @"each-launch-if-absent"])
-        [lines addObject: [NSString stringWithFormat: @"Package default: %@, written by the AppImage at "
-          @"each launch when its settings have no theme.", seed]];
+        [lines addObject: [NSString stringWithFormat: GTSLocalized(@"Package default: %@, written by the AppImage at "
+          @"each launch when its settings have no theme."), seed]];
       else
-        [lines addObject: [NSString stringWithFormat: @"Package mentions default %@; how it is applied is unknown.", seed]];
+        [lines addObject: [NSString stringWithFormat: GTSLocalized(@"Package mentions default %@; how it is applied is unknown."), seed]];
       /* 2. What THIS editor's store holds (not confirmed to be the AppImage's). */
       if (_roApp != nil)
-        [lines addObject: [NSString stringWithFormat: @"This editor's settings store: theme %@.",
-          local ? local : @"not set"]];
-      [lines addObject: @"This view cannot change settings."];
+        [lines addObject: [NSString stringWithFormat: GTSLocalized(@"This editor's settings store: theme %@."),
+          local ? local : GTSLocalized(@"not set")]];
+      [lines addObject: GTSLocalized(@"This view cannot change settings.")];
       return [lines componentsJoinedByString: @"\n"];
     }
-  if (_session == nil) return @"Not available";
+  if (_session == nil) return GTSLocalized(@"Not available");
   return stateText([[self resolver] resolveThemeSelection], [self targetIsGlobal]);
 }
 
@@ -369,33 +370,33 @@ stateText(GTSResolvedValue *v, BOOL global)
   if (_sidecar != nil)
     return [self appImageNote];
   if (_session == nil)
-    return @"This target's settings could not be read, so nothing here can be shown or changed. "
-      @"Nothing has been written. See the message below.";
+    return GTSLocalized(@"This target's settings could not be read, so nothing here can be shown or changed. "
+      @"Nothing has been written. See the message below.");
   if (![self storeIsWritable])
-    [parts addObject: @"Shown read-only: settings can be read on this system but not changed here yet."];
+    [parts addObject: GTSLocalized(@"Shown read-only: settings can be read on this system but not changed here yet.")];
   if (![r isAvailable])
-    return [NSString stringWithFormat: @"%@ is selected but not installed for this target; "
-      @"GNUstep falls back to its default theme.", [r name]];
+    return [NSString stringWithFormat: GTSLocalized(@"%@ is selected but not installed for this target; "
+      @"GNUstep falls back to its default theme."), [r name]];
   if ([r isBuiltIn])
-    return @"The built-in GNUstep theme has no theme settings.";
-  [parts addObject: [NSString stringWithFormat: @"%@%@%@ - %@ copy at %@",
+    return GTSLocalized(@"The built-in GNUstep theme has no theme settings.");
+  [parts addObject: [NSString stringWithFormat: GTSLocalized(@"%@%@%@ - %@ copy at %@"),
     [r themeIdentifier] ? [r themeIdentifier] : [r name],
     [r bundleVersion] ? @" " : @"", [r bundleVersion] ? [r bundleVersion] : @"",
     [r origin], [r path]]];
   if ([[r schema] isReadOnly])
-    [parts addObject: [NSString stringWithFormat: @"Shown read-only: this theme requires %@, "
-      @"which this version of the settings editor does not understand.",
+    [parts addObject: [NSString stringWithFormat: GTSLocalized(@"Shown read-only: this theme requires %@, "
+      @"which this version of the settings editor does not understand."),
       [[[r schema] unsupportedFeatures] componentsJoinedByString: @", "]]];
   /* Metadata says nothing about whether the theme's code was built for this
      app's GNUstep; never imply it was (lead 21062). */
-  [parts addObject: @"Whether this theme's code matches the app's GNUstep version is not checked here."];
+  [parts addObject: GTSLocalized(@"Whether this theme's code matches the app's GNUstep version is not checked here.")];
   if ([[r shadowedRecords] count] > 0)
-    [parts addObject: [NSString stringWithFormat: @"Overrides %lu other installed copy(ies): %@",
+    [parts addObject: [NSString stringWithFormat: GTSLocalized(@"Overrides %lu other installed copy(ies): %@"),
       (unsigned long)[[r shadowedRecords] count],
       [[[r shadowedRecords] valueForKey: @"path"] componentsJoinedByString: @", "]]];
   if ([r schema] == nil)
-    [parts addObject: [r schemaError] ? [NSString stringWithFormat: @"Settings description unreadable: %@",
-      [[r schemaError] localizedDescription]] : @"This theme does not describe any settings."];
+    [parts addObject: [r schemaError] ? [NSString stringWithFormat: GTSLocalized(@"Settings description unreadable: %@"),
+      [[r schemaError] localizedDescription]] : GTSLocalized(@"This theme does not describe any settings.")];
   return [parts componentsJoinedByString: @"\n"];
 }
 
@@ -406,6 +407,7 @@ stateText(GTSResolvedValue *v, BOOL global)
   NSNumber *match = [_sidecar seedDomainMatchesRuntimeHint];
   NSString *name = [self appImageThemeName];
   GTSSidecarTheme *t = name ? [_sidecar themeNamed: name] : nil;
+  /* English keys; translated where used. */
   static NSString *statusText[] = { @"has no settings description", @"settings described",
     @"settings not available without opening the AppImage (too large)", @"settings description is damaged",
     @"settings not available (outside the AppImage or a link loop)", @"settings status not understood" };
@@ -415,29 +417,29 @@ stateText(GTSResolvedValue *v, BOOL global)
   [p addObject: [GTSAppImageSidecar descriptionOfBinding: _binding]];
   if (_binding != GTSSidecarBound)
     {
-      [p addObject: @"Nothing below is shown as current until the theme information matches the AppImage."];
+      [p addObject: GTSLocalized(@"Nothing below is shown as current until the theme information matches the AppImage.")];
       return [p componentsJoinedByString: @"\n"];
     }
   if ([_sidecar runtimeDomainHint] == nil)
-    [p addObject: @"The app's settings domain is not known, so its current settings can't be shown."];
+    [p addObject: GTSLocalized(@"The app's settings domain is not known, so its current settings can't be shown.")];
   else
     {
-      [p addObject: [NSString stringWithFormat: @"Settings domain %@ (from the app's %@).",
-        [_sidecar runtimeDomainHint], [src isEqual: @"bundleIdentifier"] ? @"bundle identifier" : @"process name"]];
-      [p addObject: [NSString stringWithFormat: @"Values below come from THIS editor's settings store (%@). "
+      [p addObject: [NSString stringWithFormat: GTSLocalized(@"Settings domain %@ (from the app's %@)."),
+        [_sidecar runtimeDomainHint], [src isEqual: @"bundleIdentifier"] ? GTSLocalized(@"bundle identifier") : GTSLocalized(@"process name")]];
+      [p addObject: [NSString stringWithFormat: GTSLocalized(@"Values below come from THIS editor's settings store (%@). "
         @"The AppImage's own GNUstep configuration may use a different store, so they are not "
-        @"confirmed as the AppImage's current settings.", [GTSDefaultsDomainStore defaultsRoot]]];
+        @"confirmed as the AppImage's current settings."), [GTSDefaultsDomainStore defaultsRoot]]];
     }
   if (match != nil && ![match boolValue])
-    [p addObject: [NSString stringWithFormat: @"Warning: the package sets its default theme in %@, "
-      @"not in the domain the app reads.", [_sidecar seedDomain]]];
+    [p addObject: [NSString stringWithFormat: GTSLocalized(@"Warning: the package sets its default theme in %@, "
+      @"not in the domain the app reads."), [_sidecar seedDomain]]];
   if (name != nil && t == nil)
-    [p addObject: [NSString stringWithFormat: @"%@ is not bundled in this AppImage; it may come from your own Library.", name]];
+    [p addObject: [NSString stringWithFormat: GTSLocalized(@"%@ is not bundled in this AppImage; it may come from your own Library."), name]];
   else if (t != nil)
-    [p addObject: [NSString stringWithFormat: @"Settings listed for %@: %@.", name, statusText[[t settingsStatus]]]];
-  [p addObject: @"Whether bundled theme code matches this system's GNUstep is not known."];
+    [p addObject: [NSString stringWithFormat: GTSLocalized(@"Settings listed for %@: %@."), name, GTSLocalized(statusText[[t settingsStatus]])]];
+  [p addObject: GTSLocalized(@"Whether bundled theme code matches this system's GNUstep is not known.")];
   if ([[_sidecar warnings] count] > 0)
-    [p addObject: [NSString stringWithFormat: @"Theme information warnings: %@",
+    [p addObject: [NSString stringWithFormat: GTSLocalized(@"Theme information warnings: %@"),
       [[_sidecar warnings] componentsJoinedByString: @"; "]]];
   return [p componentsJoinedByString: @"\n"];
 }
@@ -447,7 +449,7 @@ stateText(GTSResolvedValue *v, BOOL global)
   if (_sidecar != nil) return;   /* read-only */
   if (![self storeIsWritable])
     {
-      [self setMessage: @"this defaults backend is not supported for editing yet"];
+      [self setMessage: GTSLocalized(@"this defaults backend is not supported for editing yet")];
       return;
     }
   [self clearOutcome];             /* a new edit makes the last outcome stale */
@@ -464,14 +466,14 @@ stateText(GTSResolvedValue *v, BOOL global)
 {
   GTSThemeSettingsSchema *sc = [self currentSchema];
   if (![self targetIsGlobal] && [v globalValue] != nil)
-    return [NSString stringWithFormat: @"Same as all applications (%@)",
+    return [NSString stringWithFormat: GTSLocalized(@"Same as all applications (%@)"),
       [self titleForValue: [v globalValue] setting: s]];
   if (![self targetIsGlobal] && [v infoValue] != nil)
-    return [NSString stringWithFormat: @"Application default (%@)",
+    return [NSString stringWithFormat: GTSLocalized(@"Application default (%@)"),
       [self titleForValue: [v infoValue] setting: s]];
   if ([s unsetBehavior] == GTSUnsetDynamic)
-    return [NSString stringWithFormat: @"Automatic (%@)", [sc localizedString: [s unsetHelp]]];
-  return [NSString stringWithFormat: @"Default (%@)", [self titleForValue: [s unsetValue] setting: s]];
+    return [NSString stringWithFormat: GTSLocalized(@"Automatic (%@)"), [sc localizedString: [s unsetHelp]]];
+  return [NSString stringWithFormat: GTSLocalized(@"Default (%@)"), [self titleForValue: [s unsetValue] setting: s]];
 }
 
 - (NSString*) titleForValue: (id)value setting: (GTSSettingDescriptor*)s
@@ -512,21 +514,21 @@ stateText(GTSResolvedValue *v, BOOL global)
       row->_setting = [s retain];
       row->_title = [[sc localizedString: [s title]] copy];
       row->_stateText = [(_sidecar != nil
-        ? [NSString stringWithFormat: @"In this editor's store: %@", [stateText(v, NO) lowercaseString]]
+        ? [NSString stringWithFormat: GTSLocalized(@"In this editor's store: %@"), [stateText(v, NO) lowercaseString]]
         : stateText(v, [self targetIsGlobal])) copy];
       row->_readOnly = [s isReadOnly] || [sc isReadOnly] || _sidecar != nil || ![self storeIsWritable];
       if (_sidecar != nil)
-        [notes addObject: @"This view cannot change settings."];
+        [notes addObject: GTSLocalized(@"This view cannot change settings.")];
       row->_canReset = [v hasOverride] && !row->_readOnly;
       if ([s isReadOnly])
-        [notes addObject: [NSString stringWithFormat: @"Read-only: needs %@.",
+        [notes addObject: [NSString stringWithFormat: GTSLocalized(@"Read-only: needs %@."),
           [[s unsupportedFeatures] componentsJoinedByString: @", "]]];
 
       [choices addObject: [GTSChoice choiceWithTitle: [self unsetTitleFor: s resolved: v] value: nil]];
       if ([s type] == GTSSettingTypeBool)
         {
-          [choices addObject: [GTSChoice choiceWithTitle: @"On" value: @"YES"]];
-          [choices addObject: [GTSChoice choiceWithTitle: @"Off" value: @"NO"]];
+          [choices addObject: [GTSChoice choiceWithTitle: GTSLocalized(@"On") value: @"YES"]];
+          [choices addObject: [GTSChoice choiceWithTitle: GTSLocalized(@"Off") value: @"NO"]];
         }
       else if ([s type] == GTSSettingTypeEnum)
         {
@@ -549,20 +551,20 @@ stateText(GTSResolvedValue *v, BOOL global)
             if ([s value: [[choices objectAtIndex: i] value] isEqualToValue: [v explicitValue]])
               row->_selectedIndex = i;
           if (row->_selectedIndex == 0 && !row->_isFreeForm)
-            [notes addObject: [NSString stringWithFormat: @"Stored value \"%@\" is not one this theme lists.",
+            [notes addObject: [NSString stringWithFormat: GTSLocalized(@"Stored value \"%@\" is not one this theme lists."),
               [v explicitValue]]];
         }
 
       if ([s help]) [notes addObject: [sc localizedString: [s help]]];
       if ([[s overlaps] count] > 0)
-        [notes addObject: [NSString stringWithFormat: @"Interacts with: %@",
+        [notes addObject: [NSString stringWithFormat: GTSLocalized(@"Interacts with: %@"),
           [[s overlaps] componentsJoinedByString: @", "]]];
       if ([s applyPolicy] == GTSApplyRestart)
-        [notes addObject: @"Takes effect when the application restarts."];
+        [notes addObject: GTSLocalized(@"Takes effect when the application restarts.")];
       else if ([s applyPolicy] == GTSApplyNewWindows)
-        [notes addObject: @"Applies to windows and panels opened after saving."];
+        [notes addObject: GTSLocalized(@"Applies to windows and panels opened after saving.")];
       if ([[v caveats] containsObject: GTSSourceOtherInfo])
-        [notes addObject: @"Another bundle's Info.plist may also decide this at run time."];
+        [notes addObject: GTSLocalized(@"Another bundle's Info.plist may also decide this at run time.")];
       row->_note = [[notes componentsJoinedByString: @" "] copy];
       [rows addObject: row];
     }
@@ -572,7 +574,7 @@ stateText(GTSResolvedValue *v, BOOL global)
 - (BOOL) refuseReadOnly: (GTSSettingRow*)row
 {
   if (![row isReadOnly]) return NO;
-  [self setMessage: [NSString stringWithFormat: @"%@ is read-only in this version of the editor.", [row title]]];
+  [self setMessage: [NSString stringWithFormat: GTSLocalized(@"%@ is read-only in this version of the editor."), [row title]]];
   return YES;
 }
 
@@ -651,7 +653,7 @@ static NSString *const kAccentKey = @"GnomeThemeAccentColor";
 
 - (BOOL) offersFollowSystem { return [self followSettings] != nil; }
 
-- (NSString*) followSystemTitle { return @"Follow GNOME's light/dark and accent"; }
+- (NSString*) followSystemTitle { return GTSLocalized(@"Follow GNOME's light/dark and accent"); }
 
 - (BOOL) followsSystem
 {
@@ -692,12 +694,12 @@ static NSString *const kAccentKey = @"GnomeThemeAccentColor";
   NSString *gn;
   if (ss == nil) return nil;
   now = [self gnomeValuesFor: ss];
-  gn = now == nil ? @"GNOME's settings can't be read here, so Adwaita uses light and blue."
-    : [NSString stringWithFormat: @"GNOME now: %@, %@.",
+  gn = now == nil ? GTSLocalized(@"GNOME's settings can't be read here, so Adwaita uses light and blue.")
+    : [NSString stringWithFormat: GTSLocalized(@"GNOME now: %@, %@."),
         [self titleForValue: [now objectForKey: kSchemeKey] setting: [ss objectAtIndex: 0]],
         [self titleForValue: [now objectForKey: kAccentKey] setting: [ss objectAtIndex: 1]]];
   if ([self followsSystem])
-    return [NSString stringWithFormat: @"On: Adwaita reads GNOME's light/dark and accent colour when the application starts. %@", gn];
+    return [NSString stringWithFormat: GTSLocalized(@"On: Adwaita reads GNOME's light/dark and accent colour when the application starts. %@"), gn];
   if (![self targetIsGlobal])
     {
       GTSSettingsResolver *res = [self resolver];
@@ -707,9 +709,9 @@ static NSString *const kAccentKey = @"GnomeThemeAccentColor";
       while ((s = [e nextObject]) != nil)
         if ([[res resolveSetting: s] explicitValue] != nil) ownSet = YES;
       if (!ownSet)
-        return [NSString stringWithFormat: @"Off: all applications use fixed values, and this application inherits them. Turn this on for all applications to follow GNOME. %@", gn];
+        return [NSString stringWithFormat: GTSLocalized(@"Off: all applications use fixed values, and this application inherits them. Turn this on for all applications to follow GNOME. %@"), gn];
     }
-  return [NSString stringWithFormat: @"Off: the choices below are fixed. %@", gn];
+  return [NSString stringWithFormat: GTSLocalized(@"Off: the choices below are fixed. %@"), gn];
 }
 
 - (BOOL) setFollowsSystem: (BOOL)follow
@@ -720,14 +722,14 @@ static NSString *const kAccentKey = @"GnomeThemeAccentColor";
   if (ss == nil) return NO;
   if (![self storeIsWritable])
     {
-      [self setMessage: @"this defaults backend is not supported for editing yet"];
+      [self setMessage: GTSLocalized(@"this defaults backend is not supported for editing yet")];
       return NO;
     }
   e = [ss objectEnumerator];
   while ((s = [e nextObject]) != nil)
     if ([s isReadOnly])
       {
-        [self setMessage: [NSString stringWithFormat: @"%@ is read-only in this version of the editor.", [s title]]];
+        [self setMessage: [NSString stringWithFormat: GTSLocalized(@"%@ is read-only in this version of the editor."), [s title]]];
         return NO;
       }
   [self clearOutcome];
@@ -740,7 +742,7 @@ static NSString *const kAccentKey = @"GnomeThemeAccentColor";
           while ((s = [e nextObject]) != nil)
             if ([[res resolveSetting: s] globalValue] != nil)
               {
-                [self setMessage: @"All applications has a fixed style or accent colour, so this application can't follow GNOME on its own. Turn on Follow GNOME for all applications."];
+                [self setMessage: GTSLocalized(@"All applications has a fixed style or accent colour, so this application can't follow GNOME on its own. Turn on Follow GNOME for all applications.")];
                 return NO;
               }
         }
@@ -755,7 +757,7 @@ static NSString *const kAccentKey = @"GnomeThemeAccentColor";
       NSString *problem = nil;
       if (now == nil)
         {
-          [self setMessage: @"GNOME's settings can't be read here; choose a style and an accent colour below instead."];
+          [self setMessage: GTSLocalized(@"GNOME's settings can't be read here; choose a style and an accent colour below instead.")];
           return NO;
         }
       e = [ss objectEnumerator];
@@ -790,7 +792,7 @@ static NSString *const kAccentKey = @"GnomeThemeAccentColor";
     {
       [self recordOutcome: GTSApplyOutcomeRefused receipt: nil
         error: [NSError errorWithDomain: GTSErrorDomain code: GTSErrorUnreadableDomain
-          userInfo: [NSDictionary dictionaryWithObject: @"this target cannot be changed here"
+          userInfo: [NSDictionary dictionaryWithObject: GTSLocalized(@"this target cannot be changed here")
             forKey: NSLocalizedDescriptionKey]] conflicts: nil];
       return NO;
     }
@@ -803,29 +805,31 @@ static NSString *const kAccentKey = @"GnomeThemeAccentColor";
         receipt: r error: [r refreshError] conflicts: nil];
       req = [r applyRequirement];
       if ([[r committedChanges] count] == 0)
-        m = @"Nothing to save.";
+        m = GTSLocalized(@"Nothing to save.");
       else if (req == GTSApplyRestart)
-        m = @"Saved. Restart the affected applications to see every change.";
+        m = GTSLocalized(@"Saved. Restart the affected applications to see every change.");
       else if (req == GTSApplyNewWindows)
-        m = @"Saved. Windows and panels opened from now on use the new settings.";
+        m = GTSLocalized(@"Saved. Windows and panels opened from now on use the new settings.");
       else if ([self editsHostProcess])
-        m = @"Saved. The theme says it applies these settings while the app runs; "
-            @"that has not been confirmed for this app. Restarting always applies them.";
+        m = GTSLocalized(@"Saved. The theme says it applies these settings while the app runs; "
+            @"that has not been confirmed for this app. Restarting always applies them.");
       else
-        m = @"Saved. Running applications that watch these settings may update; "
-            @"a restart is the guaranteed way to see them.";
+        m = GTSLocalized(@"Saved. Running applications that watch these settings may update; "
+            @"a restart is the guaranteed way to see them.");
       /* Measured (docs/live-apply.md): a running app that already uses a
          theme re-reads its defaults within about 30 s and libs-gui
          switches GSTheme live, often incompletely. Other settings keep
          their own Apply requirement. */
       if ([[r committedChanges] objectForKey: @"GSTheme"] != nil)
-        m = [m stringByAppendingString: @" Running applications that already use a theme may "
+        m = [NSString stringWithFormat: @"%@ %@", m,
+          GTSLocalized(@"Running applications that already use a theme may "
           @"switch to the new theme by themselves, usually within about 30 seconds, but may "
-          @"not redraw everything until they restart."];
+          @"not redraw everything until they restart.")];
       if ([r refreshFailed])
-        m = [m stringByAppendingFormat: @" However, the settings could not be re-read (%@); "
-          @"reload before changing anything else. Do not save the same change again.",
-          [[r refreshError] localizedDescription]];
+        m = [NSString stringWithFormat: @"%@ %@", m, [NSString stringWithFormat:
+          GTSLocalized(@"However, the settings could not be re-read (%@); "
+          @"reload before changing anything else. Do not save the same change again."),
+          [[r refreshError] localizedDescription]]];
       [self setMessage: m];
       if (![self targetIsGlobal])
         {
@@ -840,12 +844,12 @@ static NSString *const kAccentKey = @"GnomeThemeAccentColor";
       [self recordOutcome: GTSApplyOutcomeConflict receipt: nil error: err conflicts: conflicts];
       if ([_session rebaseWithError: &rebaseErr] != nil)
         [self setMessage: [NSString stringWithFormat:
-          @"Not saved: %@ changed elsewhere since you opened this. The current values are now shown "
-          @"with your changes kept; press Apply again to overwrite.",
+          GTSLocalized(@"Not saved: %@ changed elsewhere since you opened this. The current values are now shown "
+          @"with your changes kept; press Apply again to overwrite."),
           [[conflicts valueForKey: @"key"] componentsJoinedByString: @", "]]];
       else
         [self setMessage: [NSString stringWithFormat:
-          @"Not saved: %@ changed elsewhere, and the current values could not be read (%@).",
+          GTSLocalized(@"Not saved: %@ changed elsewhere, and the current values could not be read (%@)."),
           [[conflicts valueForKey: @"key"] componentsJoinedByString: @", "],
           [rebaseErr localizedDescription]]];
     }
@@ -853,18 +857,18 @@ static NSString *const kAccentKey = @"GnomeThemeAccentColor";
     {
       [self recordOutcome: GTSApplyOutcomeWriteUnknown receipt: nil error: err conflicts: nil];
       [self setMessage: [NSString stringWithFormat:
-        @"The save may not have completed (%@). Reload to see what is stored now; "
-        @"your changes stay listed until they are confirmed.", [err localizedDescription]]];
+        GTSLocalized(@"The save may not have completed (%@). Reload to see what is stored now; "
+        @"your changes stay listed until they are confirmed."), [err localizedDescription]]];
     }
   else if ([err code] == GTSErrorNeedsReload)
     {
       [self recordOutcome: GTSApplyOutcomeRefused receipt: nil error: err conflicts: nil];
-      [self setMessage: @"Reload first: the result of the previous save has not been confirmed."];
+      [self setMessage: GTSLocalized(@"Reload first: the result of the previous save has not been confirmed.")];
     }
   else
     {
       [self recordOutcome: GTSApplyOutcomeRefused receipt: nil error: err conflicts: nil];
-      [self setMessage: [NSString stringWithFormat: @"Not saved: %@", [err localizedDescription]]];
+      [self setMessage: [NSString stringWithFormat: GTSLocalized(@"Not saved: %@"), [err localizedDescription]]];
     }
   return NO;
 }
@@ -882,12 +886,12 @@ static NSString *const kAccentKey = @"GnomeThemeAccentColor";
       if (![self setText: text forRow: row])
         {
           NSString *why = [NSString stringWithFormat: @"%@: %@", [row title],
-            _message ? _message : @"invalid value"];
+            _message ? _message : GTSLocalized(@"invalid value")];
           [self recordOutcome: GTSApplyOutcomeRefused receipt: nil
             error: [NSError errorWithDomain: GTSErrorDomain code: GTSErrorInvalidArgument
               userInfo: [NSDictionary dictionaryWithObject: why forKey: NSLocalizedDescriptionKey]]
             conflicts: nil];
-          [self setMessage: [NSString stringWithFormat: @"Not saved: %@", why]];
+          [self setMessage: [NSString stringWithFormat: GTSLocalized(@"Not saved: %@"), why]];
           return NO;
         }
     }
@@ -913,7 +917,7 @@ static NSString *const kAccentKey = @"GnomeThemeAccentColor";
   if ([_session rebaseWithError: &err] == nil)
     {
       /* The previous outcome still describes the state: keep it. */
-      [self setMessage: [NSString stringWithFormat: @"Could not reload: %@", [err localizedDescription]]];
+      [self setMessage: [NSString stringWithFormat: GTSLocalized(@"Could not reload: %@"), [err localizedDescription]]];
       return NO;
     }
   [self clearOutcome];
@@ -922,7 +926,7 @@ static NSString *const kAccentKey = @"GnomeThemeAccentColor";
       GTSDomainSnapshot *g = [_store snapshotForDomain: NSGlobalDomain error: &err];
       if (g == nil)
         {
-          [self setMessage: [NSString stringWithFormat: @"Could not reload: %@", [err localizedDescription]]];
+          [self setMessage: [NSString stringWithFormat: GTSLocalized(@"Could not reload: %@"), [err localizedDescription]]];
           return NO;
         }
       ASSIGN(_globalBaseline, g);
