@@ -26,7 +26,9 @@
 
 /* Not for subclassing. Part of the 1.0 candidate interface
    (docs/api-stability.md); its instance variables are not interface and
-   will become private before 1.0. */
+   will become private before 1.0. Stable: -initWithModel:, -model, -view,
+   -setDelegate:, -reloadFromModel.
+   Everything else in it is provisional. */
 @interface GTSThemeSettingsEditor : NSObject <NSTextFieldDelegate>
 {
   GTSEditorModel *_model;

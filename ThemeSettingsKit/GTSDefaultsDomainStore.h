@@ -23,6 +23,7 @@
 /* Marker meaning "remove this key" in a change dictionary. */
 #define GTSRemoveValue [NSNull null]
 
+/* Provisional (docs/api-stability.md): may change in a minor release. */
 @interface GTSDomainSnapshot : NSObject
 {
   NSString     *_domainName;
@@ -34,6 +35,7 @@
 - (id) objectForKey: (NSString*)key;
 @end
 
+/* Provisional (docs/api-stability.md): may change in a minor release. */
 @interface GTSConflict : NSObject
 {
   NSString *_key;
@@ -53,6 +55,7 @@ typedef enum {
 } GTSIdentitySource;
 
 /* Which defaults domain an application uses, and how sure we are. */
+/* Provisional (docs/api-stability.md): may change in a minor release. */
 @interface GTSApplicationIdentity : NSObject
 {
 @public
@@ -72,7 +75,8 @@ typedef enum {
 
 /* Not for subclassing. Part of the 1.0 candidate interface
    (docs/api-stability.md); its instance variables are not interface and
-   will become private before 1.0. */
+   will become private before 1.0. Stable: -init, -initWithHostDefaults:.
+   Everything else in it is provisional. */
 @interface GTSDefaultsDomainStore : NSObject
 {
   NSUserDefaults *_hostDefaults;

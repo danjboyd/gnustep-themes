@@ -2,6 +2,9 @@
    Foundation only. Never loads theme code. */
 #import <Foundation/Foundation.h>
 
+/* PROVISIONAL: installed and usable, but not part of the 1.0 candidate
+   interface; it may change in a minor release (docs/api-stability.md). */
+
 extern NSString * const GTSErrorDomain;
 extern NSString * const GTSScopeGlobal;
 extern NSString * const GTSScopeApplication;

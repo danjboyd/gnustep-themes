@@ -45,6 +45,7 @@ typedef enum {
 
 /* One entry of a choice list. value == nil means "no override" (removes the
    key: inherit / default / automatic). */
+/* Provisional (docs/api-stability.md): may change in a minor release. */
 @interface GTSChoice : NSObject
 {
   NSString *_title;
@@ -55,6 +56,7 @@ typedef enum {
 - (id) value;
 @end
 
+/* Provisional (docs/api-stability.md): may change in a minor release. */
 @interface GTSSettingRow : NSObject
 {
 @public
@@ -83,7 +85,11 @@ typedef enum {
 
 /* Not for subclassing. Part of the 1.0 candidate interface
    (docs/api-stability.md); its instance variables are not interface and
-   will become private before 1.0. */
+   will become private before 1.0. Stable: -initWithStore:catalog:,
+   -setHostDomain:, -setTargetGlobal,
+   -setTargetApplicationDomain:displayName:info:, -hasChanges, -targetTitle,
+   -lastApplyOutcome.
+   Everything else in it is provisional. */
 @interface GTSEditorModel : NSObject
 {
   GTSDefaultsDomainStore *_store;

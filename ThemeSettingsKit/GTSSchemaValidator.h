@@ -17,6 +17,9 @@
    It does not check that the theme really reads these keys. */
 #import <Foundation/Foundation.h>
 
+/* PROVISIONAL: installed and usable, but not part of the 1.0 candidate
+   interface; it may change in a minor release (docs/api-stability.md). */
+
 typedef enum {
   GTSFindingError = 0,
   GTSFindingWarning = 1

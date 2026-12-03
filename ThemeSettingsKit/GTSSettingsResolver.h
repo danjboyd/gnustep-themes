@@ -3,6 +3,9 @@
    snapshots, never touches defaults itself. */
 #import <Foundation/Foundation.h>
 
+/* PROVISIONAL: installed and usable, but not part of the 1.0 candidate
+   interface; it may change in a minor release (docs/api-stability.md). */
+
 @class GTSDomainSnapshot, GTSSettingDescriptor;
 
 typedef enum {

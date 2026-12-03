@@ -113,8 +113,12 @@ reads its `@public` ivars.
    GNUmakefile doesn't install. Scenario I checks that no hook reaches the
    installed headers. `-performScriptedAction:` stays in the editor's
    header, because Adwaita's ThemeDemo calls it.
-4. **Mark the provisional headers**, or stop installing them. Either is
-   fine; marking keeps the validator and resolver usable from outside.
+4. **Mark the provisional headers.** Done (2026-12-03), by marking, so
+   the validator and resolver stay usable from outside. Wholly provisional
+   headers say so at the top (schema, validator, resolver, AppImage
+   sidecar, GNOME settings, SHA-256). The provisional classes in mixed
+   headers say so, and each stable class's comment lists its stable
+   methods.
 5. **Export only what's public.** Nothing sets symbol visibility today,
    so every function and class in the library is exported. At least the
    C functions (`GTSSHA256…`) should be checked.

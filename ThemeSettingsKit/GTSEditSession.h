@@ -29,6 +29,7 @@
 - (NSError*) refreshError;
 @end
 
+/* Provisional (docs/api-stability.md): may change in a minor release. */
 @interface GTSEditSession : NSObject
 {
   GTSDefaultsDomainStore *_store;

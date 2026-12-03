@@ -30,6 +30,7 @@ extern NSString * const GTSDefaultThemeName;
 - (NSString*) origin;
 @end
 
+/* Provisional (docs/api-stability.md): may change in a minor release. */
 @interface GTSThemeRecord : NSObject
 {
   NSString *_name;
@@ -66,7 +67,8 @@ extern NSString * const GTSDefaultThemeName;
 
 /* Not for subclassing. Part of the 1.0 candidate interface
    (docs/api-stability.md); its instance variables are not interface and
-   will become private before 1.0. */
+   will become private before 1.0. Stable: -init, -initWithSearchRoots:.
+   Everything else in it is provisional. */
 @interface GTSThemeCatalog : NSObject
 {
   NSArray *_roots;
