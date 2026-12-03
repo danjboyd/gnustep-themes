@@ -188,6 +188,12 @@ main(int argc, const char **argv)
   d->editor = editor; d->model = model; d->order = [NSMutableArray array];
   d->domain = [ud stringForKey: @"GTSHostDomain"];
   [editor setDelegate: d];
+  /* 0. Escape belongs to the host unless it asks for it. */
+  check(![editor cancelsOnEscape], @"0 an embedded editor leaves Escape to its host by default");
+  [editor setCancelsOnEscape: YES];
+  check([editor cancelsOnEscape], @"0 setCancelsOnEscape: YES takes Escape");
+  [editor setCancelsOnEscape: NO];
+  check(![editor cancelsOnEscape], @"0 setCancelsOnEscape: NO gives it back");
   w = [[NSWindow alloc] initWithContentRect: NSMakeRect(50, 50, 660, 600)
     styleMask: NSTitledWindowMask backing: NSBackingStoreBuffered defer: NO];
   [[w contentView] addSubview: [editor view]];

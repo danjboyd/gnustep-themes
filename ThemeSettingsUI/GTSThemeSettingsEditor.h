@@ -42,11 +42,16 @@
 - (void) setDelegate: (id)delegate;
 /* Re-render everything from the model (after a target change, reload...). */
 - (void) reloadFromModel;
+/* Escape clicks Cancel (default NO). A standalone window turns it on; an
+   embedded pane leaves it off unless its host has no Escape of its own.
+   Provisional: not in the 1.0 candidate yet (docs/api-stability.md). */
+- (void) setCancelsOnEscape: (BOOL)flag;
+- (BOOL) cancelsOnEscape;
 /* Drives the editor's own controls the way a user would, for scripted
    screenshots and GUI checks. Actions: "choose <settingId> <value>",
    "type <settingId> <text>" (types into the field, does NOT commit),
    "reset <settingId>", "theme <name>", "follow on|off", "apply",
-   "cancel", "reload", and "fonts" (logs label sizes and colours).
+   "cancel", "reload", "focus" (logs the focused control) and "fonts" (logs label sizes and colours).
    Returns NO if the control is missing or disabled. For tests only; the
    verbs may change (docs/api-stability.md). */
 - (BOOL) performScriptedAction: (NSString*)action;

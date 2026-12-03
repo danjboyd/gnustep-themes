@@ -74,6 +74,8 @@
   [[NSNotificationCenter defaultCenter] addObserver: self selector: @selector(themeActivated:)
                                                name: GSThemeDidActivateNotification object: nil];
   _editor = [[GTSThemeSettingsEditor alloc] initWithModel: _model];
+  /* A standalone window: Escape is Cancel, as in any dialog. */
+  [_editor setCancelsOnEscape: YES];
 
   _window = [[NSWindow alloc] initWithContentRect: frame
     styleMask: NSTitledWindowMask | NSClosableWindowMask | NSResizableWindowMask

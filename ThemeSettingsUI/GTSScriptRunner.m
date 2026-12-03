@@ -51,9 +51,32 @@
     }
   if ([step hasPrefix: @"shot "])
     ok = GTSWriteWindowPNG(_window, [step substringFromIndex: 5]);
+  else if ([step hasPrefix: @"key "])
+    {
+      /* A real key-down through NSApplication -sendEvent:, the path a
+         keyboard takes (key equivalents first, then the first responder). */
+      NSString *k = [step substringFromIndex: 4], *ch = nil;
+      unsigned mods = 0;
+      if ([k isEqual: @"escape"]) ch = @"\e";
+      else if ([k isEqual: @"tab"]) ch = @"\t";
+      else if ([k isEqual: @"backtab"]) { ch = @"\t"; mods = NSShiftKeyMask; }
+      else if ([k isEqual: @"return"]) ch = @"\r";
+      ok = NO;
+      if (ch != nil)
+        {
+          NSEvent *ev = [NSEvent keyEventWithType: NSKeyDown location: NSZeroPoint
+                                    modifierFlags: mods timestamp: 0
+                                     windowNumber: [_window windowNumber] context: nil
+                                       characters: ch charactersIgnoringModifiers: ch
+                                        isARepeat: NO keyCode: 0];
+          [NSApp sendEvent: ev];
+          ok = YES;
+        }
+    }
   else if ([step isEqual: @"log"])
     {
       fprintf(stderr, "script: message: %s\n", [[[_editor model] message] ? [[_editor model] message] : @"" UTF8String]);
+      fprintf(stderr, "script: changes: %s\n", [[_editor model] hasChanges] ? "yes" : "no");
       fprintf(stderr, "script: diagnostics: %s\n", [[[_editor model] diagnostics] ? [[_editor model] diagnostics] : @"" UTF8String]);
       ok = YES;
     }

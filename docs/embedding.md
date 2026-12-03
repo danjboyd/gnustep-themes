@@ -67,6 +67,12 @@ GTSThemeSettingsEditor *editor = [[GTSThemeSettingsEditor alloc] initWithModel: 
 * **Default target:** the host's own domain. Editing global settings is an
   explicit host control that calls `setTargetGlobal`; the host asks the user
   first if `hasChanges`.
+* **Keyboard:** Return is Apply. Escape is Cancel only if the host asks
+  with `[editor setCancelsOnEscape: YES]` (provisional). It's off by
+  default, because a panel or sheet often has its own Escape. The
+  standalone app turns it on. Tab goes through the editor's controls in
+  layout order and stays in the window's key-view loop after every
+  rebuild. Scenario T in `scripts/screenshots.sh` checks both.
 * **Failures:** `setTarget...` returns NO when the domain can't be read
   reliably. The editor then shows "Unknown" and nothing can be edited, so the
   host must not hide that state.

@@ -71,7 +71,9 @@ in a minor release", rather than freezing them by accident:
 `GTSThemeSettingsSchema` and `GTSSettingDescriptor`,
 `GTSSchemaValidator`, `GTSSettingsResolver`, `GTSEditSession`,
 `GTSThemeRecord` and the rest of `GTSThemeCatalog`, `GTSAppImageSidecar`,
-`GTSApplicationIdentity`, the rest of `GTSEditorModel` (rows, choices,
+`GTSApplicationIdentity`, the editor's `-setCancelsOnEscape:` /
+`-cancelsOnEscape` (added 2026-12-03; standalone app only so far), the rest
+of `GTSEditorModel` (rows, choices,
 theme and follow-GNOME controls), `GTSGnomeSettings`, and the `GTSSHA256…`
 functions.
 

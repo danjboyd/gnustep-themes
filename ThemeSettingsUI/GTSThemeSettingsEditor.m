@@ -165,6 +165,112 @@ wrappedHeight(NSString *text, float width, float size)
 - (NSView*) view { return _view; }
 - (void) setDelegate: (id)delegate { _delegate = delegate; }
 
+/* Escape as Cancel's key equivalent. NSApplication offers every key-down to
+   the key window's key equivalents before the first responder sees it, so
+   this works while a field is being edited too. Off by default: an
+   embedded pane must not take Escape from its host's own panel. The key
+   equivalent itself is the state, so no instance variable is added. */
+- (void) setCancelsOnEscape: (BOOL)flag
+{
+  [_cancel setKeyEquivalent: flag ? @"\e" : @""];
+  [_cancel setKeyEquivalentModifierMask: 0];
+}
+- (BOOL) cancelsOnEscape { return [[_cancel keyEquivalent] isEqual: @"\e"]; }
+
+/* The editor's control that has keyboard focus, or nil if focus is
+   elsewhere (a host's control, or nothing). A field being edited is
+   represented by its field editor, whose delegate is the field. */
+- (NSView*) focusedControl
+{
+  id r = [[_view window] firstResponder];
+  if ([r isKindOfClass: [NSText class]] && [[r delegate] isKindOfClass: [NSView class]])
+    r = [r delegate];
+  if (![r isKindOfClass: [NSView class]] || ![r isDescendantOf: _view]) return nil;
+  return r;
+}
+
+/* End an edit in one of this editor's fields, never one in the host's. */
+- (void) endOwnEditing
+{
+  if ([[[_view window] firstResponder] isKindOfClass: [NSText class]] && [self focusedControl] != nil)
+    [[_view window] makeFirstResponder: nil];
+}
+
+/* A stable name for one of the editor's controls: "theme", "follow",
+   "apply", "cancel", "reload", a setting identifier for its row's control,
+   or "reset:<identifier>". Used to keep focus across a rebuild, and by the
+   "focus" test hook. */
+- (NSString*) nameForControl: (NSView*)v
+{
+  NSInteger tag, i;
+  if (v == _apply) return @"apply";
+  if (v == _cancel) return @"cancel";
+  if (v == _reload) return @"reload";
+  if (![v isKindOfClass: [NSControl class]]) return nil;
+  tag = [(NSControl*)v tag];
+  if (tag == kThemePopupTag) return @"theme";
+  if (tag == kFollowSwitchTag) return @"follow";
+  i = tag - kRowTagBase;
+  if (tag >= kRowTagBase && i < (NSInteger)[_rows count])
+    {
+      NSString *ident = [[[_rows objectAtIndex: i] setting] identifier];
+      if ([v isKindOfClass: [NSButton class]] && ![v isKindOfClass: [NSPopUpButton class]])
+        return [@"reset:" stringByAppendingString: ident];
+      return ident;
+    }
+  return nil;
+}
+
+- (NSString*) focusName
+{
+  NSView *v = [self focusedControl];
+  NSString *name;
+  if (v == nil)
+    {
+      id r = [[_view window] firstResponder];
+      return r == nil || r == [_view window] ? @"none" : [@"outside:" stringByAppendingString: NSStringFromClass([r class])];
+    }
+  name = [self nameForControl: v];
+  return name ? name : @"other";
+}
+
+/* The window works out its key-view loop once, from the views it had then
+   (top to bottom, then left to right). The rows are rebuilt on every
+   reload, so link the new ones in, in the order they were laid out:
+   from the content view through each control to where Tab went after the
+   old last row. Views that can't take focus (labels) are skipped by Tab. */
+- (void) linkKeyViews: (NSView*)tabExit
+{
+  NSEnumerator *e = [[_content subviews] objectEnumerator];
+  NSView *v, *prev = _content;
+  while ((v = [e nextObject]) != nil)
+    {
+      [prev setNextKeyView: v];
+      prev = v;
+    }
+  [prev setNextKeyView: tabExit];
+}
+
+/* reloadFromModel rebuilds every row control, which would drop keyboard
+   focus after each change made from the keyboard. Put it back on the
+   control with the same name; a Reset button that is now disabled hands
+   focus to its row's control. */
+- (void) restoreFocus: (NSString*)name
+{
+  NSEnumerator *e;
+  NSView *v, *found = nil;
+  if (name == nil) return;
+  e = [[_content subviews] objectEnumerator];
+  while ((v = [e nextObject]) != nil && found == nil)
+    if ([[self nameForControl: v] isEqual: name] && [(NSControl*)v isEnabled]) found = v;
+  if (found == nil && [name hasPrefix: @"reset:"])
+    {
+      [self restoreFocus: [name substringFromIndex: 6]];
+      return;
+    }
+  if (found != nil) [[_view window] makeFirstResponder: found];
+}
+
 static NSString *fittedTitle(NSString *title, NSFont *font, float room);
 
 - (NSPopUpButton*) popupWithChoices: (NSArray*)choices selected: (NSInteger)sel frame: (NSRect)f
@@ -206,6 +312,13 @@ static NSString *fittedTitle(NSString *title, NSFont *font, float room);
   NSString *note;
   NSUInteger i;
   BOOL editable = [_model isEditable];
+  NSView *focused = [self focusedControl];
+  NSString *keepFocus = [focused isDescendantOf: _content] ? [self nameForControl: focused] : nil;
+  /* Where Tab goes after the last row: kept, so the rebuilt rows can be
+     linked back into the window's key-view loop (see linkKeyViews:). */
+  NSView *tabExit = [[subviews lastObject] nextKeyView];
+
+  if ([subviews indexOfObjectIdenticalTo: tabExit] != NSNotFound) tabExit = nil;
 
   while ((v = [e nextObject]) != nil)
     [v removeFromSuperview];
@@ -337,7 +450,9 @@ static NSString *fittedTitle(NSString *title, NSFont *font, float room);
 
   [_content setFrameSize: NSMakeSize(width, y + kMargin)];
   [_content setNeedsDisplay: YES];
+  [self linkKeyViews: tabExit];
   [self refreshButtons];
+  [self restoreFocus: keepFocus];
 }
 
 /* Message + button state only; never rebuilds the rows, so an active
@@ -462,6 +577,11 @@ fieldText(NSTextField *f)
     {
       if (![c isEnabled]) return NO;
       [(NSButton*)c performClick: self];
+      return YES;
+    }
+  if ([verb isEqual: @"focus"])
+    {
+      fprintf(stderr, "script: focus: %s\n", [[self focusName] UTF8String]);
       return YES;
     }
   if ([verb isEqual: @"fonts"])
@@ -657,8 +777,13 @@ fieldText(NSTextField *f)
 
 - (void) cancel: (id)sender
 {
+  /* Escape can arrive mid-edit: end the edit first, so the field editor
+     isn't left attached to a field that reload removes. */
+  NSString *keep = [self nameForControl: [self focusedControl]];
+  [self endOwnEditing];
   [_model cancel];
   [self reloadFromModel];
+  [self restoreFocus: keep];     /* back in the field, if one was edited */
 }
 
 - (void) reload: (id)sender

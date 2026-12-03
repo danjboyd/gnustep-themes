@@ -104,7 +104,9 @@ on. The line under the Theme row says which installed copy is used. Each row has
 ## Apply, Cancel, Reload
 
 Changes are **staged** until you press **Apply** (or Return). **Cancel**
-drops staged changes, and **Reload** re-reads the stored settings.
+(or Escape) drops staged changes, and **Reload** re-reads the stored
+settings. Tab and Shift-Tab move between the controls. In a settings pane
+inside another app, Escape belongs to that app.
 
 * Text typed in a field counts, even if you didn't press Tab first.
 * Text that isn't valid (a number out of range, for example) is never saved.

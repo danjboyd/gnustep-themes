@@ -1,6 +1,7 @@
 /* GTSScriptRunner.h - runs "-GTSScript" steps against an editor for
    reviewable screenshots: editor actions (see -performScriptedAction:),
-   "shot <path>" and "log". Each step's result goes to stderr; the app
+   "shot <path>", "log", and "key escape|tab|backtab|return" (a real
+   key-down sent through NSApplication). Each step's result goes to stderr; the app
    terminates after the last step. A step that fails is reported, not
    skipped silently. */
 #import <AppKit/AppKit.h>

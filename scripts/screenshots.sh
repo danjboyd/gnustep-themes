@@ -17,6 +17,7 @@
 #   =M whether a running app switches theme when GSTheme changes in its
 #      defaults from outside (docs/live-apply.md): a control app that pins
 #      nothing must switch; Theme Settings, which pins its own, must not.
+#   =T only the keyboard checks (Escape cancels, Tab order);
 #   =O whether the REAL Adwaita theme follows GNOME by itself (GTS_E2E_THEMES).
 #   =J end to end with the REAL Adwaita theme: GTS_E2E_THEMES=<dir holding a
 #      built Adwaita.theme>, copied into the isolated user's Library/Themes;
@@ -331,6 +332,49 @@ if [ "${GTS_SHOTS_ONLY:-}" = M ]; then
   exit 0
 fi
 
+# T. Keyboard (docs/a11y-l10n.md, accessibility 4), with real key-downs
+#    sent through NSApplication (the "key" script step), so key equivalents
+#    and the window's key-view loop are what's tested. Nothing is applied.
+scenario_T() {
+  tabs() { n=$1; t=""; while [ "$n" -gt 0 ]; do t="$t; key tab; focus"; n=$((n-1)); done; echo "$t"; }
+  : >"$root/keys.log"
+  keyrun() { timeout 90 "$@" >"$root/key1.log" 2>&1 || true; cat "$root/key1.log" >>"$root/apps.log"; }
+  focusline() { grep -h "^script: focus:" "$root/key1.log" | sed 's/^script: focus: //' | tr '\n' ' ' | sed 's/ $//'; }
+  keycheck() {  # got want label
+    if [ "$1" = "$2" ]; then echo "CHECK ok: $3"
+    else echo "CHECK FAILED: $3 (want: $2; got: $1)"; checkfail=1; fi
+  }
+  rows="adwaita.color-scheme adwaita.accent-color reset:adwaita.accent-color adwaita.metrics adwaita.menu-style adwaita.header-bar-toolbar adwaita.overlay-scrollbars reset:adwaita.overlay-scrollbars adwaita.native-file-dialogs adwaita.native-print-dialog adwaita.font-scale"
+  # 1. Tab visits every enabled control top to bottom, then the window's
+  #    own target menu, and wraps; disabled Cancel/Apply are skipped.
+  #    Where focus starts depends on when the window became key, so the
+  #    comparison starts at the first visit to the Theme menu.
+  keyrun "$APP" $X -GTSTargetApp "$root/apps/Writer.app" -GTSScript "focus$(tabs 17)"
+  keycheck "$(focusline | awk '{ for (i = 1; i <= NF; i++) { if ($i == "theme") n++; if (n >= 1) out = out (out == "" ? "" : " ") $i; if (n == 2) break } print out }')" "theme follow $rows reload outside:NSPopUpButton theme" "T Tab order follows the layout, wraps through the window"
+  # 2. A change made from the keyboard keeps focus, the rebuilt rows stay
+  #    in the loop, and Cancel/Apply join it once there is something to do.
+  keyrun "$APP" $X -GTSTargetApp "$root/apps/Writer.app" -GTSScript "key tab; key tab; key tab; key tab; choose adwaita.accent-color slate; focus$(tabs 12); key backtab; focus"
+  keycheck "$(focusline)" "adwaita.accent-color reset:adwaita.accent-color adwaita.metrics adwaita.menu-style adwaita.header-bar-toolbar adwaita.overlay-scrollbars reset:adwaita.overlay-scrollbars adwaita.native-file-dialogs adwaita.native-print-dialog adwaita.font-scale reload cancel apply cancel" "T focus and Tab order survive a change; Shift-Tab goes back"
+  # 3. Escape in the standalone window cancels staged changes (focus
+  #    stays), also in the middle of typing into a field.
+  keyrun "$APP" $X -GTSTargetApp "$root/apps/Writer.app" -GTSScript "key tab; key tab; key tab; key tab; choose adwaita.accent-color slate; log; key escape; log; focus; type adwaita.font-scale 1.5; log; key escape; log; focus"
+  keycheck "$(grep -h '^script: changes:' "$root/key1.log" | sed 's/^script: changes: //' | tr '\n' ' ')" "yes no yes no " "T Escape cancels staged changes, also mid-edit"
+  keycheck "$(focusline)" "adwaita.accent-color adwaita.font-scale" "T focus stays where it was after Escape"
+  # 4. An embedded pane leaves Escape to its host (off by default).
+  #    (slate is a value no other scenario writes, so it is always a change.)
+  D write org.gnustep.themesettings.DemoNotes GSTheme Adwaita
+  keyrun "$DEMO" $X -GTSOpenSettings YES -GTSScript "choose adwaita.accent-color slate; key escape; log"
+  keycheck "$(grep -h '^script: changes:' "$root/key1.log" | sed 's/^script: changes: //')" "yes" "T embedded pane ignores Escape by default"
+  check org.example.Writer GnomeThemeAccentColor "$writer_accent" "T nothing was written"
+  check org.gnustep.themesettings.DemoNotes GnomeThemeAccentColor "" "T nothing was written by the pane"
+}
+if [ "${GTS_SHOTS_ONLY:-}" = T ]; then
+  writer_accent=$("$DEFAULTS" read org.example.Writer GnomeThemeAccentColor 2>/dev/null | sed "s/^org.example.Writer GnomeThemeAccentColor //")
+  scenario_T
+  [ "$checkfail" -eq 0 ] || fail "keyboard checks failed"
+  exit 0
+fi
+
 if [ "${GTS_SHOTS_ONLY:-}" = I ]; then
   stage="$root/stage"; mkdir -p "$stage" "$root/host"
   inc="$stage$(gnustep-config --variable=GNUSTEP_LOCAL_HEADERS)"
@@ -458,6 +502,10 @@ fontcheck() {   # expected-line label
 }
 fontcheck "smallest=10 largest=13 system=12 small=10 colours=theme" "P default sizes unchanged"
 fontcheck "smallest=14 largest=17 system=16 small=14 colours=theme" "P sizes follow NSFontSize/NSSmallFontSize"
+
+# T. Keyboard: Escape and Tab order (see scenario_T above).
+writer_accent=$("$DEFAULTS" read org.example.Writer GnomeThemeAccentColor 2>/dev/null | sed "s/^org.example.Writer GnomeThemeAccentColor //")
+scenario_T
 
 fi
 # F. free-form field: text typed but not committed must be saved by Apply;
