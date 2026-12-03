@@ -17,6 +17,9 @@ extern NSString * const GTSOriginExplicitPath;  /* GSTheme holds a full path */
 /* GNUstep's built-in theme: selected when GSTheme is unset or "GNUstep". */
 extern NSString * const GTSDefaultThemeName;
 
+/* Not for subclassing. Part of the 1.0 candidate interface
+   (docs/api-stability.md); its instance variables are not interface and
+   will become private before 1.0. */
 @interface GTSThemeSearchRoot : NSObject
 {
   NSString *_path;
@@ -61,6 +64,9 @@ extern NSString * const GTSDefaultThemeName;
 - (NSArray*) shadowedRecords;       /* lower-priority same-name copies */
 @end
 
+/* Not for subclassing. Part of the 1.0 candidate interface
+   (docs/api-stability.md); its instance variables are not interface and
+   will become private before 1.0. */
 @interface GTSThemeCatalog : NSObject
 {
   NSArray *_roots;
@@ -78,6 +84,8 @@ extern NSString * const GTSDefaultThemeName;
    ThemeSettings plists from these, never theme code. Origin: Local. */
 + (NSArray*) searchRootsFromPathList: (NSString*)list;
 
+/* The default roots (+defaultSearchRoots). */
+- (id) init;
 /* Roots in priority order (first wins). */
 - (id) initWithSearchRoots: (NSArray*)roots;
 - (NSArray*) searchRoots;

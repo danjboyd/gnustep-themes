@@ -103,7 +103,9 @@ reads its `@public` ivars.
    versions can add state without breaking binaries. Remove `@public`;
    the code inside the library can use the private struct.
 2. **Say in the headers that the stable classes are not for
-   subclassing.** embedding.md says it; the headers don't.
+   subclassing.** Done (2026-12-03): the editor, store, catalog, search
+   root, model, outcome and receipt headers say so, and that their ivars
+   will become private.
 3. **Move the test hooks out of the installed headers** into
    `…+Testing.h` headers that aren't installed. The tests already compile
    the sources, so they don't need the installed headers.
@@ -152,9 +154,8 @@ cover them. Step 6 needs a CI change, so it needs Dan's go.
 
 Everything except `-performScriptedAction:` is in the stable tier, and
 ThemeDemo uses that one the way section 2 describes (tests). So the
-candidate covers ThemeDemo without growing. One gap: `GTSThemeCatalog`
-doesn't declare `-init` in its header (it's inherited from `NSObject`, and
-overridden in the `.m`). The stable header should declare it. This was a
+candidate covers ThemeDemo without growing. The one gap, `-init` missing from `GTSThemeCatalog.h`, is closed: the header
+declares it (2026-12-03). This was a
 source check; a run of ThemeDemo against a rebuilt library is still to
 come.
 

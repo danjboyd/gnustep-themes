@@ -70,6 +70,9 @@ typedef enum {
 - (BOOL) isEstablished;
 @end
 
+/* Not for subclassing. Part of the 1.0 candidate interface
+   (docs/api-stability.md); its instance variables are not interface and
+   will become private before 1.0. */
 @interface GTSDefaultsDomainStore : NSObject
 {
   NSUserDefaults *_hostDefaults;

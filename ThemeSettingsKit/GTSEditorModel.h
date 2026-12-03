@@ -18,6 +18,9 @@ typedef enum {
 /* Immutable record of ONE Apply attempt, owned by the model. Hosts read
    it; they never re-apply on its basis (the editor's Reload is the only
    way out of WriteUnknown / SavedRefreshFailed). */
+/* Not for subclassing. Part of the 1.0 candidate interface
+   (docs/api-stability.md); its instance variables are not interface and
+   will become private before 1.0. */
 @interface GTSApplyOutcome : NSObject
 {
 @public
@@ -78,6 +81,9 @@ typedef enum {
 - (BOOL) isReadOnly;
 @end
 
+/* Not for subclassing. Part of the 1.0 candidate interface
+   (docs/api-stability.md); its instance variables are not interface and
+   will become private before 1.0. */
 @interface GTSEditorModel : NSObject
 {
   GTSDefaultsDomainStore *_store;
